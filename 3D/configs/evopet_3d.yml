@@ -1,0 +1,130 @@
+# EvoPET 3D configuration (full model: world123).
+# Generic for any 3D volumetric dynamic PET cohort (single- or multi-tracer/protocol).
+name: evopet_3d
+model_type: EvoPET3D
+manual_seed: 0
+device: cuda:0
+cudnn_benchmark: true
+
+data:
+  root: /path/to/dataset_3d
+  volume_filename: pet.pt
+  cohorts: null  # Optional list of cohort names; null uses all discovered cohorts.
+  exclude_flags: []  # Optional list of metadata quality_flags to exclude from splits.
+  use_official_split: true  # Honors `split_hint` in manifest/metadata if present.
+  val_subjects_per_cohort: 1
+  test_fraction: 0.20
+  # Optional fallback timing if omitted from manifest/metadata:
+  # default_frame_start_offset_s: 0.0
+  # default_frame_durations_s: [30, 30, 30, 30, 120, 120, 120, 120, 300, 300, 300, 300, 300, 300, 300, 300, 300, 300]
+  # Optional list of (tracer, protocol) conditions. Any extra pairs in metadata are added automatically.
+  conditions:
+    - {tracer: "default", protocol: "bolus"}
+    # Example multi-tracer / multi-protocol configuration:
+    # - {tracer: "tracer_a", protocol: "bolus"}
+    # - {tracer: "tracer_b", protocol: "continuous_infusion"}
+
+datasets:
+  train:
+    epoch_samples: 1000
+    num_workers: 0
+    geometric_augs: true
+    allow_z_flip: false
+    allow_rot90: false
+    cohort_sampling_alpha: 0.5
+  val:
+    input_frames_1based: [4, 8, 13]
+
+cache:
+  percentile: 99.5
+
+prepare:
+  image_shape_xyzt: [128, 128, 64, 18]
+
+projection:
+  type: parallel_ray_chord_2d_v1
+  pixel_mm: 2.0
+  angles: 120
+  bins: 185
+  detector_mm: 2.0
+
+kinetic:
+  enabled: true
+  parameter_upper: [2.0, 2.0, 0.5, 0.25, 0.9]
+  init_decay_rate: 0.001
+  amplitude_log_min: -12.0
+  amplitude_log_max: 6.0
+  parameter_logit_bias_init: [-1.5, -1.5, -2.0, -2.5, -2.2, -2.3]
+
+world:
+  variant: world123
+  backbone: nnunetv2_3d
+  nnunet_widths: [32, 64, 128, 256, 320]
+  cond_embed_dim: 16
+  token_grid_3d: [8, 16, 16]
+  query_grid_3d: [8, 8, 8]
+  coordinate_scale_mm: 320.0
+  sino_width: 32
+  use_state_refiner: true
+  refiner_width: 32
+  update_logit_step: 0.5
+  same_frame_update_steps: 2
+  sino_head_init_std: 0.001
+  slice_chunk: 64
+  query_chunk: 18
+  checkpoint_slices: false
+
+rsi:
+  adjoint_feedback: true
+  feedback_clip: 5.0
+
+path:
+  experiments_root: experiments_3d
+  results_root: results_3d
+  pretrain_3d_world: null  # Optional path to a pretrained 3D nnU-Net backbone checkpoint.
+  param_key_g: params
+  resume_state: null
+  auto_resume: true
+
+train:
+  total_iter: 200000
+  patch_z: 64
+  foreground_slab_prob: 0.90
+  amplitude_jitter: 0.15
+  amp: true
+  warmup_iters: 500
+  grad_clip: 1.0
+  eta_min: 1.0e-6
+  ema_decay: 0.995
+  optim_g:
+    lr: 3.0e-4
+    decoder_lr_mult: 3.0
+    weight_decay: 1.0e-5
+    betas: [0.9, 0.999]
+  loss:
+    future_l1_weight: 1.0
+    log_l1_weight: 1.0
+    foreground_l1_weight: 1.0
+    high_intensity_l1_weight: 0.8
+    grad_3d_weight: 0.25
+    temporal_weight: 0.20
+    ssim_3d_weight: 0.35
+    tac_weight: 0.35
+    tac_corr_weight: 0.25
+    kinetic_tv_weight: 0.005
+    observed_weight: 0.35
+    sino_consistency_weight: 0.1
+    prior_sino_weight: 0.05
+    trajectory_sequence_weight: 0.25
+    trajectory_frame_samples: 6
+
+val:
+  val_freq: 2500
+  slab_depth: 64
+  slab_stride: 32
+  blend_mode: hann
+  save_triplane_previews: true
+
+logger:
+  print_freq: 50
+  save_checkpoint_freq: 2500

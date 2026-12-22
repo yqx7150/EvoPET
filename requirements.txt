@@ -1,0 +1,8 @@
+# Install a CUDA-enabled PyTorch build matching your system first.
+# Example: pip install torch --index-url https://download.pytorch.org/whl/cu121
+nnunetv2>=2.5
+numpy>=1.24
+scipy>=1.10
+scikit-image>=0.19
+PyYAML>=6.0
+matplotlib>=3.7

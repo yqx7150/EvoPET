@@ -1,0 +1,35 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Training artifacts, checkpoints, and logs
+experiments*/
+results*/
+outputs/
+logs/
+wandb/
+*.pth
+*.pt
+*.state
+*.npy
+*.npz
+*.tmp
+*.tmp.*
+*.log
+
+# Data caches and local IDE/OS files
+cache/
+zstar_bank/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

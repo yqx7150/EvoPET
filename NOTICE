@@ -1,0 +1,12 @@
+EvoPET
+======
+
+This software is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Dependencies and Acknowledgements
+---------------------------------------------
+
+1. nnU-Net v2 (PlainConvUNet architecture builder)
+   - External Python dependency (`nnunetv2>=2.5`), not vendored in this repository.
+   - Licensed under the Apache License, Version 2.0.
+   - https://github.com/MIC-DKFZ/nnUNet
